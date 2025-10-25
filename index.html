@@ -1,0 +1,125 @@
+<!doctype html>
+
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tarot Deck — สุ่มไพ่ 3 ใบ</title>
+  <style>
+    :root{
+      --bg:#fff7f9;--card-bg:#fff;--accent:#f8d8e6;--muted:#caa9b6;--text:#4b3a3f;
+      font-family:'Segoe UI', Roboto, "Noto Sans Thai", system-ui, sans-serif;
+    }
+    body{margin:0;background:linear-gradient(180deg,#fff7fb,#f7fbff 60%);color:var(--text);display:flex;flex-direction:column;align-items:center;padding:28px}
+    h1{font-size:20px;margin:0}
+    .lead{color:var(--muted);margin-bottom:20px}
+    .btn{background:#ffffffaa;border:1px solid #f0dce6;padding:10px 18px;border-radius:12px;cursor:pointer;transition:.2s}
+    .btn:hover{background:#fff}
+    .deck{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;width:100%;max-width:980px;margin-top:20px}
+    .card{width:180px;aspect-ratio:2/3;background:var(--card-bg);border-radius:14px;box-shadow:0 6px 14px rgba(70,50,80,0.08);overflow:hidden;border:1px solid #f2e6ea;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;animation:fadein .6s ease-in}
+    .title{font-weight:700;margin:10px 0 4px;font-size:16px}
+    .subtitle{font-size:12px;color:var(--muted)}
+    @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+  <h1>สุ่มไพ่ทาโร่ 3 ใบ</h1>
+  <div class="lead">แตะปุ่มด้านล่างเพื่อดูดวงวันนี้</div>
+  <button class="btn" onclick="drawCards()">✨ สุ่มไพ่ 3 ใบ ✨</button>
+  <div class="lead">  </div>
+  <div class="lead">เขียนโดยเด็กชายสิรวิชญ์ ประกาศกิตติคุณ</div>
+  <div class="deck" id="deck"></div>  <script>
+    const cards=[
+  {title:'The Fool — เด็กขี้เบลอ',desc:'พร้อมพัง แต่ก็พร้อมปัง — ลุยเลยอย่าเกรงใจ'},
+  {title:'The Magician — นักสร้างสรรค์',desc:'นายทำได้ทุกอย่าง แค่เชื่อในสกิลตัวเอง'},
+  {title:'The High Priestess — แม่หมอสายจิต',desc:'รู้ทุกอย่างแต่ไม่พูด อย่าให้หน้าใสหลอกตา'},
+  {title:'The Empress — ความรักและความอบอุ่น',desc:'ช่วงนี้ดึงดูดคนดี ๆ เข้ามาในชีวิต'},
+  {title:'The Emperor — สายคุมเกม',desc:'มีบารมี แต่ก็อย่าลืมใจคนรอบตัว'},
+  {title:'The Hierophant — ผู้รู้ผู้สอน',desc:'บางทีคำเตือนจากผู้ใหญ่คือทางรอดของเจ้า'},
+  {title:'The Lovers — คู่ซี้สื่อรัก',desc:'ใจมันฟู แต่สมองบอกอย่าเพ้อ — รีบคุยก่อนใครจะจีบ'},
+  {title:'The Chariot — นักสู้ขับเคลื่อน',desc:'ถึงเหนื่อยก็อย่าหยุด รถของเจ้ากำลังจะถึงเส้นชัย'},
+  {title:'Strength — สวยสตรอง',desc:'อย่าใช้แรงใช้ใจเข้าแลก ใจเย็นคืออาวุธลับ'},
+  {title:'The Hermit — สงบจิตใจ',desc:'พักหน่อย แล้วค่อยคิดใหม่ มันจะชัดขึ้นเอง'},
+  {title:'Wheel of Fortune — โชคชะตาหมุนวน',desc:'วันนี้แย่ พรุ่งนี้อาจปัง อย่าเพิ่งหมดไฟ'},
+  {title:'Justice — ความยุติธรรม',desc:'สิ่งที่ทำจะย้อนกลับมาหา อย่ากลัวแค่ทำดีไว้ก่อน'},
+  {title:'The Hanged Man — มุมมองใหม่',desc:'บางครั้งต้องยอมแพ้เพื่อชนะในแบบของตัวเอง'},
+  {title:'Death — เริ่มใหม่อีกครั้ง',desc:'สิ่งเก่าจบลงแล้ว ปล่อยมือแล้วเดินต่อ'},
+  {title:'Temperance — สมดุลชีวิต',desc:'อย่าฝืนจนพัง ทุกอย่างต้องมีพอดีของมัน'},
+  {title:'The Devil — ปีศาจในใจ',desc:'สิ่งที่มัดเจ้าไว้ไม่ใช่โซ่ แต่คือความกลัวในหัวเอง'},
+  {title:'The Tower — พังเพื่อเริ่มใหม่',desc:'มันไม่ใช่จุดจบ แค่บทเรียนราคาแพง'},
+  {title:'The Star — ความหวังใหม่',desc:'ฝันที่รอมานานเริ่มเห็นแสง แต่อย่าลืมลงมือด้วย'},
+  {title:'The Moon — สับสนในใจ',desc:'ทุกอย่างดูงง อย่าเพิ่งตัดสินอะไรตอนนี้'},
+  {title:'The Sun — ออร่าพุ่ง',desc:'แสงมาแล้ว แต่อย่าลืมทากันแดดด้วย — ปังแบบมีสติ'},
+  {title:'Judgement — ตื่นรู้ในใจ',desc:'อดีตคือบทเรียน อย่ากลัวจะเริ่มใหม่อีกครั้ง'},
+  {title:'The World — ครบวงจร',desc:'ทุกอย่างมาถึงจุดสมบูรณ์ เติบโตได้อีกขั้น'},
+  {title:'Ace of Wands — ไฟเริ่มต้น',desc:'มีพลังทำทุกอย่าง แต่ต้องเริ่มจริงไม่ใช่แค่พูด'},
+  {title:'Two of Wands — มองไกล',desc:'แพลนเยอะดี แต่อย่ามัวแต่คิดจนไม่ได้ทำ'},
+  {title:'Three of Wands — โอกาสใหม่',desc:'สิ่งที่หวังเริ่มเห็นผล อย่ากลัวขยับออกจากโซนปลอดภัย'},
+  {title:'Four of Wands — ฉลองได้แล้ว',desc:'สิ่งที่สร้างมากำลังมั่นคง อย่าลืมขอบคุณตัวเอง'},
+  {title:'Five of Wands — ดราม่ารอบตัว',desc:'ทุกคนอยากพูดแต่ไม่มีใครฟัง ใจเย็นเข้าไว้'},
+  {title:'Six of Wands — ชนะจ้า!',desc:'เจ็บมาเยอะ แต่ตอนนี้คือช่วงเวลาของเจ้า'},
+  {title:'Seven of Wands — สู้ต่ออีกนิด',desc:'คนอื่นไม่เห็นค่าก็ไม่เป็นไร เจ้ารู้ว่าตัวเองเก่งพอ'},
+  {title:'Eight of Wands — ทุกอย่างเร็ว',desc:'ข่าวดีมาไว ความรักก็มาด้วย แต่อย่าใจร้อน'},
+  {title:'Nine of Wands — ยังไม่แพ้',desc:'เหนื่อยแต่ยังยืนได้ เจ้าเก่งกว่าที่คิด'},
+  {title:'Ten of Wands — แบกเยอะไปไหม',desc:'รู้ว่าขยัน แต่ก็คนไม่ใช่เครื่องยนต์นะ'},
+  {title:'Page of Wands — เด็กไฟแรง',desc:'ไอเดียดีแต่ใจร้อน เก็บพลังไว้ให้ใช้ถูกเวลา'},
+  {title:'Knight of Wands — นักบุก',desc:'กล้าดีแต่บางทีก็รีบไป อย่าลืมคิดก่อนซิ่ง'},
+  {title:'Queen of Wands — ควีนตัวจริง',desc:'เจิดจ้าทุกห้องที่เข้า คนรอบข้างแอบอิจฉาแน่'},
+  {title:'King of Wands — ผู้นำ',desc:'อย่าเผด็จการเกินไป ฟังคนอื่นบ้างแล้วจะรุ่ง'},
+  {title:'Ace of Cups — รักเริ่มใหม่',desc:'หัวใจเปิดรับอีกครั้ง อย่าให้ความกลัวขัดขวาง'},
+  {title:'Two of Cups — สายสัมพันธ์',desc:'เจอคนที่คลิกแบบไม่ต้องพยายามเกินไป'},
+  {title:'Three of Cups — ปาร์ตี้แห่งมิตรภาพ',desc:'มีเพื่อนดีคือของขวัญ อย่าลืมขอบคุณพวกเขา'},
+  {title:'Four of Cups — เบื่อแต่ไม่รู้ทำไม',desc:'สิ่งดีอยู่ตรงหน้า แต่อารมณ์งอแงบังตาอยู่'},
+  {title:'Five of Cups — เสียดายอดีต',desc:'ร้องไห้ได้แต่หันกลับมาดูสิ ยังเหลืออีกสองแก้ว'},
+  {title:'Six of Cups — ความทรงจำหวาน',desc:'ใครบางคนจากอดีตอาจโผล่มา อย่าลืมดูใจตัวเอง'},
+  {title:'Seven of Cups — ฝันเยอะไป',desc:'เลือกไม่ได้เพราะอยากได้หมด ทุกทางมีราคาของมัน'},
+  {title:'Eight of Cups — เดินหนีอย่างสงบ',desc:'บางอย่างไม่ต้องสู้ แค่เดินออกมาก็ชนะ'},
+  {title:'Nine of Cups — พอใจในตัวเอง',desc:'ขออะไรก็ได้หมด แต่ก็อย่าหลงตัวเองไปนะ'},
+  {title:'Ten of Cups — แฮปปี้แฟมิลี่',desc:'อบอุ่นสมหวังสุด ๆ เหมือนตอนดูซีรีส์ตอนจบดี'},
+  {title:'Page of Cups — เด็กเพ้อฝัน',desc:'น่ารักแต่โลกสวยไปหน่อย ลองฟังโลกจริงบ้าง'},
+  {title:'Knight of Cups — คนโรแมนติก',desc:'พูดหวานจนใจละลาย แต่จริงจังแค่ไหนต้องดูต่อ'},
+  {title:'Queen of Cups — ควีนผู้เข้าใจ',desc:'อ่อนโยนจนคนคิดว่าอ่อนแอ อย่าลืมรักตัวเองด้วย'},
+  {title:'King of Cups — ราชาน้ำใจดี',desc:'มีเมตตาแต่ต้องคุมอารมณ์ ไม่งั้นโดนเอาเปรียบ'},
+  {title:'Ace of Swords — ความจริงกระแทกหน้า',desc:'ตาสว่างซะที เจ็บแต่ตื่นรู้คือกำไร'},
+  {title:'Two of Swords — สับสนขั้นสุด',desc:'ลังเลเกินไปจนโอกาสจะผ่าน อย่าคิดเยอะเกินหัวใจ'},
+  {title:'Three of Swords — เจ็บรัก',desc:'แผลสด ๆ แต่ไม่ตายหรอก แค่จำไว้ว่าควรรักใคร'},
+  {title:'Four of Swords — พักก่อนเถอะ',desc:'คิดเยอะจนปวดหัว หยุดพักให้ใจได้หายใจ'},
+  {title:'Five of Swords — ชนะที่ไม่มีใครอยากได้',desc:'พูดแรงจนอีกฝ่ายเงียบก็ไม่ได้หมายความว่าเราชนะ'},
+  {title:'Six of Swords — เดินต่อไป',desc:'ไม่ง่ายแต่ต้องข้ามผ่านไปข้างหน้า'},
+  {title:'Seven of Swords — แอบคิดเยอะ',desc:'ใครบางคนไม่พูดตรง ๆ อย่าไว้ใจคำหวานเกินไป'},
+  {title:'Eight of Swords — ติดอยู่ในหัว',desc:'ปัญหาที่มัดเจ้าไว้ส่วนใหญ่คือความคิดของตัวเอง'},
+  {title:'Nine of Swords — นอนไม่หลับ',desc:'คิดวนไปเรื่อย แต่ไม่มีอะไรแย่เท่าที่กลัวหรอก'},
+  {title:'Ten of Swords — ถึงจุดต่ำสุด',desc:'ไม่เหลืออะไรให้เสียแล้ว เหลือแต่ทางเดียวคือต้องลุก'},
+  {title:'Page of Swords — เด็กสายสังเกต',desc:'พูดไวคิดไวแต่ยังขาดประสบการณ์ ฟังให้มากก่อนพูด'},
+  {title:'Knight of Swords — บุกอย่างเดียว',desc:'มั่นใจเกินร้อยแต่บางทีก็พ突เร็วไปหน่อย'},
+  {title:'Queen of Swords — ราชินีสายเด็ดขาด',desc:'พูดตรงจนคนกลัวแต่จริงใจสุดในวง'},
+  {title:'King of Swords — ผู้นำแห่งเหตุผล',desc:'สมองคืออาวุธ อย่าใช้มันทำร้ายคนที่ห่วงใย'},
+  {title:'Ace of Pentacles — เงินก้อนใหม่',desc:'มีโอกาสปังเรื่องงานหรือเงิน แต่ต้องขยันไม่ขี้เกียจ'},
+  {title:'Two of Pentacles — จัดสรรเวลา',desc:'ยุ่งแต่พอไหว แค่ต้องบาลานซ์ชีวิตให้ดี'},
+  {title:'Three of Pentacles — ทีมเวิร์กดีงาม',desc:'อย่าทำคนเดียว คนอื่นช่วยให้สำเร็จได้ไวกว่า'},
+  {title:'Four of Pentacles — หวงเกินไป',desc:'เก็บไว้จนเหนื่อย แบ่งปันนิดชีวิตจะเบาลง'},
+  {title:'Five of Pentacles — หมดแรงใจ',desc:'ลำบากแต่ไม่โดดเดี่ยว ยังมีคนคอยช่วยอยู่ข้างหลัง'},
+  {title:'Six of Pentacles — การให้',desc:'แบ่งปันได้โดยไม่ต้องกลัวขาด เพราะจักรวาลคืนให้เสมอ'},
+  {title:'Seven of Pentacles — รอผล',desc:'ปลูกแล้วอย่าใจร้อน ของดีมันโตช้าแต่คุ้ม'},
+  {title:'Eight of Pentacles — ตั้งใจเรียนรู้',desc:'ฝึกต่อไป ความเก่งกำลังงอกเหมือนเหรียญในมือ'},
+  {title:'Nine of Pentacles — อยู่ดีมีสุข',desc:'ทำเองทุกอย่างจนสำเร็จ พักผ่อนให้รางวัลตัวเองบ้าง'},
+  {title:'Ten of Pentacles — มั่นคงสุด',desc:'ฐานะดี ความรักดี ครอบครัวโอเคครบสูตร'},
+  {title:'Page of Pentacles — เด็กสายขยัน',desc:'ตั้งใจมาก แต่ต้องวางแผนด้วยไม่งั้นจะเหนื่อยฟรี'},
+  {title:'Knight of Pentacles — คนทำงานเก่ง',desc:'ไม่พูดเยอะแต่ทำจริง ช้าแต่มั่นคงสุด ๆ'},
+  {title:'Queen of Pentacles — แม่บ้านสายเท่',desc:'อบอุ่นแต่เด็ดขาด ดูแลทุกคนแต่ไม่ยอมโดนเอาเปรียบ'},
+  {title:'King of Pentacles — เศรษฐีใจดี',desc:'รู้คุณค่าของความมั่นคง แต่ก็อย่าลืมแบ่งปันความสุขให้คนอื่น'}
+];
+
+    function drawCards(){
+      const deck=document.getElementById('deck');
+      deck.innerHTML='';
+      const chosen=[...cards].sort(()=>Math.random()-0.5).slice(0,3);
+      chosen.forEach(c=>{
+        const div=document.createElement('div');
+        div.className='card';
+        div.innerHTML=`<div class='title'>${c.title}</div><div class='subtitle'>${c.desc}</div>`;
+        deck.appendChild(div);
+      });
+    }
+  </script></body>
+</html>
